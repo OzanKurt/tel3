@@ -1,31 +1,41 @@
 /*
  * @ozankurt/tel3 styles.
  * Uses the host app's design tokens (--color-*) with standalone fallbacks, the
- * same tokens as @ozankurt/select3, so both theme together. The input itself is
- * left to the host's form styles; tel3 only overlays the country button.
+ * same tokens as @ozankurt/select3, so both theme together. --tel3-* tokens
+ * override both (useful where --color-muted means a background, as in shadcn).
+ * The input itself is left to the host's form styles; tel3 only overlays the
+ * country button.
  */
 
 .tel3,
 .tel3__dropdown {
-    --t3-surface: var(--color-surface, #fff);
-    --t3-surface-muted: var(--color-surface-muted, #f3f4f6);
-    --t3-content: var(--color-content, #1f2937);
-    --t3-muted: var(--color-muted, #6b7280);
-    --t3-border: var(--color-border, #e5e7eb);
-    --t3-primary-500: var(--color-primary-500, #3b82f6);
-    --t3-danger-500: var(--color-danger-500, #ef4444);
+    --t3-surface: var(--tel3-surface, var(--color-surface, #fff));
+    --t3-surface-muted: var(--tel3-surface-muted, var(--color-surface-muted, #f3f4f6));
+    --t3-content: var(--tel3-content, var(--color-content, #1f2937));
+    --t3-muted: var(--tel3-muted, var(--color-muted, #4b5563));
+    --t3-border: var(--tel3-border, var(--color-border, #e5e7eb));
+    --t3-primary-500: var(--tel3-primary, var(--color-primary-500, #2563eb));
+    --t3-danger-500: var(--tel3-danger, var(--color-danger-500, #dc2626));
 }
-/* Dark fallbacks apply only when the host has no tokens and no tel3 theme. */
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme='light'], [data-bs-theme='light']) :is(.tel3, .tel3__dropdown):not([class*='tel3--theme-']) {
-        --t3-surface: var(--color-surface, #1f2937);
-        --t3-surface-muted: var(--color-surface-muted, #374151);
-        --t3-content: var(--color-content, #f3f4f6);
-        --t3-muted: var(--color-muted, #9ca3af);
-        --t3-border: var(--color-border, #4b5563);
-        --t3-primary-500: var(--color-primary-500, #60a5fa);
-        --t3-danger-500: var(--color-danger-500, #f87171);
+/*
+ * Dark fallbacks follow the page's declared color-scheme (not the OS setting),
+ * so a light-only site never gets a dark picker. Host tokens still win.
+ */
+@supports (color: light-dark(#000, #fff)) {
+    .tel3,
+    .tel3__dropdown {
+        --t3-surface: var(--tel3-surface, var(--color-surface, light-dark(#fff, #1f2937)));
+        --t3-surface-muted: var(--tel3-surface-muted, var(--color-surface-muted, light-dark(#f3f4f6, #374151)));
+        --t3-content: var(--tel3-content, var(--color-content, light-dark(#1f2937, #f3f4f6)));
+        --t3-muted: var(--tel3-muted, var(--color-muted, light-dark(#4b5563, #d1d5db)));
+        --t3-border: var(--tel3-border, var(--color-border, light-dark(#e5e7eb, #4b5563)));
+        --t3-primary-500: var(--tel3-primary, var(--color-primary-500, light-dark(#2563eb, #60a5fa)));
+        --t3-danger-500: var(--tel3-danger, var(--color-danger-500, light-dark(#dc2626, #f87171)));
     }
+}
+
+tel3-input {
+    display: block;
 }
 
 .tel3 {
@@ -38,7 +48,8 @@
     --tel3-flag-w: 1.375rem;
     --tel3-flag-h: calc(var(--tel3-flag-w) * 2 / 3);
 }
-.tel3__input {
+/* Zero specificity: the host's own width utilities win. */
+:where(.tel3__input) {
     width: 100%;
     box-sizing: border-box;
 }
@@ -63,15 +74,14 @@
     align-items: center;
     gap: 0.35rem;
     padding-inline: 0.6rem 0.45rem !important;
-    border-start-start-radius: inherit;
-    border-end-start-radius: inherit;
-    color: var(--t3-content);
+    border-radius: 0.35rem;
+    color: inherit;
     cursor: pointer;
     transition: background-color 0.15s;
 }
 .tel3__selected:hover:not(:disabled, .tel3__selected--static),
 .tel3--open .tel3__selected {
-    background-color: var(--t3-surface-muted)) !important;
+    background-color: var(--t3-surface-muted) !important;
 }
 .tel3__selected:focus-visible {
     outline: 2px solid var(--t3-primary-500);
@@ -125,15 +135,23 @@
     background-color: var(--t3-muted);
 }
 
-.tel3__dial {
+.tel3__dial,
+.tel3__option-dial {
     font-variant-numeric: tabular-nums;
+    /* "+90" stays "+90" in RTL text. */
+    direction: ltr;
+    unicode-bidi: isolate;
 }
 .tel3__arrow {
-    width: 0;
-    height: 0;
-    border-inline: 4px solid transparent;
-    border-top: 4px solid var(--t3-muted);
+    display: inline-flex;
+    width: 0.625rem;
+    color: var(--t3-muted);
     transition: transform 0.15s;
+}
+.tel3__arrow svg {
+    display: block;
+    width: 100%;
+    height: auto;
 }
 .tel3--open .tel3__arrow {
     transform: rotate(180deg);
@@ -151,6 +169,7 @@
     width: max(100%, 18rem);
     max-width: calc(100vw - 1rem);
     max-height: 20rem;
+    max-height: min(20rem, 70vh);
     background-color: var(--t3-surface);
     color: var(--t3-content);
     border: 1px solid var(--t3-border);
@@ -187,6 +206,12 @@
     color: inherit;
     font: inherit;
 }
+@media (pointer: coarse) {
+    /* iOS zooms into inputs under 16px. */
+    .tel3__search {
+        font-size: 16px;
+    }
+}
 .tel3__search:focus {
     outline: none;
     border-color: var(--t3-primary-500);
@@ -194,8 +219,8 @@
 }
 .tel3__close {
     display: none;
-    width: 2rem;
-    height: 2rem;
+    width: 2.75rem;
+    height: 2.75rem;
     align-items: center;
     justify-content: center;
     border-radius: 0.35rem;
@@ -206,6 +231,10 @@
     height: 1rem;
 }
 .tel3__list {
+    /* Positioned so option offsets are measured against the list when scrolling. */
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
     margin: 0;
     padding: 0.25rem 0;
     list-style: none;
@@ -222,6 +251,11 @@
 }
 .tel3__option--active {
     background-color: var(--t3-surface-muted);
+    box-shadow: inset 3px 0 0 var(--t3-primary-500);
+}
+[dir='rtl'] .tel3__option--active,
+.tel3__option--active:dir(rtl) {
+    box-shadow: inset -3px 0 0 var(--t3-primary-500);
 }
 .tel3__option[aria-selected='true'] {
     font-weight: 600;
@@ -229,17 +263,18 @@
 .tel3__name {
     flex: 1;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    /* Long names wrap instead of being cut off unreadably. */
+    overflow-wrap: anywhere;
 }
 .tel3__option-dial {
     color: var(--t3-muted);
-    font-variant-numeric: tabular-nums;
 }
 .tel3__divider {
     margin: 0.25rem 0;
     border-top: 1px solid var(--t3-border);
+}
+.tel3__empty[hidden] {
+    display: none;
 }
 .tel3__empty {
     padding: 0.75rem;
@@ -283,6 +318,29 @@
 /* Validation hint the host can rely on. */
 .tel3__input[aria-invalid='true'] {
     border-color: var(--t3-danger-500);
+}
+
+@media (forced-colors: active) {
+    .tel3__option--active {
+        forced-color-adjust: none;
+        background-color: Highlight;
+        color: HighlightText;
+        box-shadow: none;
+    }
+    .tel3__option--active .tel3__option-dial {
+        color: HighlightText;
+    }
+    .tel3__search:focus,
+    .tel3__selected:focus-visible {
+        outline: 2px solid Highlight;
+    }
+    .tel3__selected--empty .tel3__flag {
+        forced-color-adjust: none;
+        background-color: ButtonText;
+    }
+    .tel3__dropdown {
+        border: 1px solid CanvasText;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,25 +1,25 @@
 /*
  * @ozankurt/tel3 Tailwind preset. Uses Tailwind v4 theme variables when present
- * (--color-gray-*, --color-blue-500), with v3-palette fallbacks, and follows the
+ * (--color-gray-*, --color-indigo-500), with v3-palette fallbacks, and follows the
  * `dark` class on <html>.
  *   import '@ozankurt/tel3/themes/tailwind';
  *   createTel3(el, { theme: 'tailwind' });
  */
-.tel3--theme-tailwind {
+:is(.tel3, .tel3__dropdown).tel3--theme-tailwind {
     --t3-surface: #fff;
     --t3-surface-muted: var(--color-gray-100, #f3f4f6);
     --t3-content: var(--color-gray-900, #111827);
-    --t3-muted: var(--color-gray-500, #6b7280);
+    --t3-muted: var(--color-gray-600, #4b5563);
     --t3-border: var(--color-gray-300, #d1d5db);
     --t3-primary-500: var(--color-indigo-500, #6366f1);
     --t3-danger-500: var(--color-red-500, #ef4444);
 }
-.dark .tel3--theme-tailwind,
-.dark.tel3--theme-tailwind {
+.dark :is(.tel3, .tel3__dropdown).tel3--theme-tailwind,
+.dark:is(.tel3, .tel3__dropdown).tel3--theme-tailwind {
     --t3-surface: var(--color-gray-900, #111827);
     --t3-surface-muted: var(--color-gray-800, #1f2937);
     --t3-content: var(--color-gray-100, #f3f4f6);
-    --t3-muted: var(--color-gray-400, #9ca3af);
+    --t3-muted: var(--color-gray-300, #d1d5db);
     --t3-border: var(--color-gray-700, #374151);
 }
 .tel3--theme-tailwind.tel3__dropdown {
