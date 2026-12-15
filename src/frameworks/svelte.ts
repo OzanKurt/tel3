@@ -29,7 +29,7 @@ export function tel3(node: HTMLInputElement, params: Tel3ActionParams = {}): { u
     let current = params;
     const t = new Tel3(node, params.options);
     if (params.value) t.setNumber(params.value);
-    let last = t.getNumber();
+    let last = params.value;
     t.on('input', ({ number, valid }) => {
         last = number ?? '';
         current.onChange?.(last, valid);

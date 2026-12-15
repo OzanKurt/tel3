@@ -46,6 +46,8 @@ export class Tel3Directive implements OnInit, OnDestroy, ControlValueAccessor, V
     ) {}
 
     ngOnInit(): void {
+        // Nothing to enhance during server-side rendering.
+        if (typeof document === 'undefined') return;
         // Run outside Angular so typing does not trigger change detection twice.
         const t = this.zone.runOutsideAngular(() => new Tel3(this.el.nativeElement, this.tel3Options));
         this.instance = t;
@@ -68,6 +70,7 @@ export class Tel3Directive implements OnInit, OnDestroy, ControlValueAccessor, V
 
     writeValue(value: string | null): void {
         const v = value ?? '';
+        // setNumber emits no "input", so writing the model never calls onChange back.
         if (!this.instance) this.pending = v;
         else if (v !== this.instance.getNumber()) this.instance.setNumber(v);
     }

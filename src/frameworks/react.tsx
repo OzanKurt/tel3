@@ -8,9 +8,12 @@
  * const [phone, setPhone] = useState('');
  * <Tel3Input name="phone" value={phone} onChange={(n) => setPhone(n)} options={{ initialCountry: 'tr', loadUtils: () => import('@ozankurt/tel3/utils') }} />
  * ```
+ * `onChange` fires for user edits only; setting `value` never echoes back.
+ * The ref is the Tel3 instance (null until mounted), e.g. `ref.current?.setNumber('')`
+ * to clear a half-typed number that has no E.164 value yet.
  */
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
-import type { CSSProperties, ReactElement, Ref } from 'react';
+import { forwardRef, useEffect, useRef } from 'react';
+import type { CSSProperties, MutableRefObject, ReactElement, Ref } from 'react';
 import { Tel3 } from '../core/Tel3';
 import type { SelectedCountry, Tel3Options, ValidationError } from '../types';
 
@@ -29,6 +32,7 @@ export interface Tel3InputProps {
     onChange?: (number: string, details: Tel3ChangeDetails) => void;
     onCountryChange?: (country: SelectedCountry | null) => void;
     onValidate?: (result: { valid: boolean | null; error: ValidationError | null }) => void;
+    /** Read once on mount; change later with `ref.current.setOptions()`. */
     options?: Tel3Options;
     name?: string;
     id?: string;
@@ -46,22 +50,39 @@ export interface Tel3InputProps {
     inputProps?: Record<string, string>;
 }
 
-function applyAttrs(input: HTMLInputElement, p: Tel3InputProps): void {
-    const attrs: Record<string, string | undefined> = { name: p.name, id: p.id, placeholder: p.placeholder, class: p.inputClassName, ...p.inputProps };
-    for (const [k, v] of Object.entries(attrs)) if (v !== undefined) input.setAttribute(k, v);
+/** Applies the props as attributes; returns the attribute names set, so removed props can be cleared next time. */
+function applyAttrs(input: HTMLInputElement, p: Tel3InputProps, prev: Set<string>): Set<string> {
+    const attrs: Record<string, string | undefined> = { name: p.name, id: p.id, placeholder: p.placeholder, ...p.inputProps };
+    const now = new Set<string>();
+    for (const [k, v] of Object.entries(attrs)) {
+        if (v === undefined) continue;
+        input.setAttribute(k, v);
+        now.add(k);
+    }
+    for (const k of prev) if (!now.has(k)) input.removeAttribute(k);
+    // tel3__input stays: tel3's own styles hang on it.
+    input.className = ['tel3__input', p.inputClassName].filter(Boolean).join(' ');
     input.required = !!p.required;
     input.autofocus = !!p.autoFocus;
     input.disabled = !!p.disabled;
     input.readOnly = !!p.readOnly;
+    return now;
+}
+
+function assignRef<T>(ref: Ref<T> | undefined, value: T): void {
+    if (typeof ref === 'function') ref(value);
+    else if (ref) (ref as MutableRefObject<T>).current = value;
 }
 
 const Tel3InputInner = (props: Tel3InputProps, ref: Ref<Tel3 | null>): ReactElement => {
     const box = useRef<HTMLDivElement>(null);
     const inst = useRef<Tel3 | null>(null);
     const last = useRef<string | undefined>(undefined);
+    const attrs = useRef(new Set<string>());
     const cb = useRef(props);
     cb.current = props;
-    useImperativeHandle(ref, () => inst.current, []);
+    const refRef = useRef(ref);
+    refRef.current = ref;
 
     useEffect(() => {
         const input = document.createElement('input');
@@ -69,12 +90,14 @@ const Tel3InputInner = (props: Tel3InputProps, ref: Ref<Tel3 | null>): ReactElem
         box.current!.appendChild(input);
         const p = cb.current;
         // Attributes go on first so tel3 sees the host's placeholder and disabled state.
-        applyAttrs(input, p);
+        attrs.current = applyAttrs(input, p, attrs.current);
         const t = new Tel3(input, p.options);
         inst.current = t;
+        // The instance exists only after mount, so the ref is set here rather than with useImperativeHandle.
+        assignRef(refRef.current, t);
         const start = p.value ?? p.defaultValue;
         if (start) t.setNumber(start);
-        last.current = t.getNumber();
+        last.current = p.value;
         const offs = [
             t.on('input', ({ number, valid }) => {
                 last.current = number ?? '';
@@ -88,8 +111,8 @@ const Tel3InputInner = (props: Tel3InputProps, ref: Ref<Tel3 | null>): ReactElem
             t.destroy();
             input.remove();
             inst.current = null;
+            assignRef(refRef.current, null);
         };
-        // Options are read once; change them with ref.current.setOptions().
     }, []);
 
     useEffect(() => {
@@ -101,8 +124,7 @@ const Tel3InputInner = (props: Tel3InputProps, ref: Ref<Tel3 | null>): ReactElem
 
     useEffect(() => {
         const t = inst.current;
-        if (!t) return;
-        applyAttrs(t.input, props);
+        if (t) attrs.current = applyAttrs(t.input, props, attrs.current);
     }, [props.name, props.id, props.placeholder, props.inputClassName, props.required, props.disabled, props.readOnly, props.autoFocus, props.inputProps]);
 
     return <div ref={box} className={props.className} style={props.style} />;

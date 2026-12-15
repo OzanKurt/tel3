@@ -29,7 +29,7 @@ interface Tel3Data {
     number: string;
     valid: boolean | null;
     country: SelectedCountry | null;
-    instance: Tel3 | null;
+    instance(): Tel3 | null;
     $el: HTMLElement;
     $refs: Record<string, HTMLElement>;
     $watch: (prop: string, fn: (v: unknown) => void) => void;
@@ -43,33 +43,43 @@ export const tel3Plugin = (Alpine: AlpineLike): void => {
         cleanup(() => t.destroy());
     });
 
-    Alpine.data('tel3', (options: Tel3Options = {}) => ({
-        number: '',
-        valid: null as boolean | null,
-        country: null as SelectedCountry | null,
-        instance: null as Tel3 | null,
-        init(this: Tel3Data) {
-            const input = (this.$refs.input as HTMLInputElement | undefined) ?? this.$el.querySelector<HTMLInputElement>('input[type="tel"], input:not([type])');
-            if (!input) return;
-            // Keep the instance off Alpine's reactive proxy.
-            const t = new Tel3(input, options);
-            Object.defineProperty(this, 'instance', { value: t, configurable: true, enumerable: false });
-            if (this.number) t.setNumber(this.number);
-            this.country = t.getCountry();
-            t.on('input', ({ number, valid }) => {
-                this.number = number ?? '';
-                this.valid = valid;
-            });
-            t.on('countrychange', ({ country }) => (this.country = country));
-            t.on('validate', ({ valid }) => (this.valid = valid));
-            this.$watch('number', (v) => {
-                if (typeof v === 'string' && v !== t.getNumber()) t.setNumber(v);
-            });
-        },
-        destroy(this: Tel3Data) {
-            this.instance?.destroy();
-        },
-    }));
+    Alpine.data('tel3', (options: Tel3Options = {}) => {
+        // The instance lives in this closure, off Alpine's reactive proxy.
+        let t: Tel3 | null = null;
+        let last: string | undefined;
+        return {
+            number: '',
+            valid: null as boolean | null,
+            country: null as SelectedCountry | null,
+            instance: (): Tel3 | null => t,
+            init(this: Tel3Data) {
+                const input = (this.$refs.input as HTMLInputElement | undefined) ?? this.$el.querySelector<HTMLInputElement>('input[type="tel"], input:not([type])');
+                if (!input) return;
+                const inst = new Tel3(input, options);
+                t = inst;
+                if (this.number) inst.setNumber(this.number);
+                last = this.number;
+                this.country = inst.getCountry();
+                inst.on('input', ({ number, valid }) => {
+                    last = number ?? '';
+                    this.number = last;
+                    this.valid = valid;
+                });
+                inst.on('countrychange', ({ country }) => (this.country = country));
+                inst.on('validate', ({ valid }) => (this.valid = valid));
+                this.$watch('number', (v) => {
+                    // Our own writes come back through the watcher; only outside changes reach setNumber.
+                    if (typeof v !== 'string' || v === last) return;
+                    last = v;
+                    inst.setNumber(v);
+                });
+            },
+            destroy() {
+                t?.destroy();
+                t = null;
+            },
+        };
+    });
 };
 
 export default tel3Plugin;

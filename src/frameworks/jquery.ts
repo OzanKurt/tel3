@@ -11,7 +11,7 @@ import { Tel3 } from '../core/Tel3';
 import type { Tel3Options } from '../types';
 
 interface JQueryLike {
-    fn: Record<string, unknown>;
+    fn: object;
 }
 interface JQueryCollection extends ArrayLike<HTMLElement> {
     each(fn: (this: HTMLElement, i: number, el: HTMLElement) => void): JQueryCollection;
@@ -20,17 +20,17 @@ interface JQueryCollection extends ArrayLike<HTMLElement> {
 const get = (el: HTMLElement): Tel3 | undefined => (el as HTMLElement & { tel3?: Tel3 }).tel3;
 
 export function install($: JQueryLike): void {
-    $.fn.tel3 = function (this: JQueryCollection, arg?: Tel3Options | string, ...args: unknown[]): unknown {
+    ($.fn as Record<string, unknown>).tel3 = function (this: JQueryCollection, arg?: Tel3Options | string, ...args: unknown[]): unknown {
         if (typeof arg === 'string') {
-            const first = this[0] && get(this[0]);
-            if (arg === 'instance') return first;
+            const els = Array.from(this);
+            if (arg === 'instance') return els[0] ? get(els[0]) : undefined;
+            const insts = els.map(get);
+            // Check every element first, so a bad call changes nothing.
+            if (insts.some((t) => !t || typeof (t as unknown as Record<string, unknown>)[arg] !== 'function')) throw new Error(`tel3: no method "${arg}" on every element`);
             let result: unknown;
-            this.each(function () {
-                const t = get(this);
-                const fn = t && (t as unknown as Record<string, unknown>)[arg];
-                if (typeof fn !== 'function') throw new Error(`tel3: no method "${arg}"`);
-                const r = (fn as (...a: unknown[]) => unknown).apply(t, args);
-                if (result === undefined) result = r;
+            insts.forEach((t, i) => {
+                const r = ((t as unknown as Record<string, (...a: unknown[]) => unknown>)[arg]!).apply(t, args);
+                if (i === 0) result = r;
             });
             return result === undefined ? this : result;
         }
@@ -44,3 +44,11 @@ const g = typeof window !== 'undefined' ? (window as unknown as { jQuery?: JQuer
 if (g?.jQuery) install(g.jQuery);
 
 export default install;
+
+declare global {
+    interface JQuery<TElement = HTMLElement> {
+        tel3(options?: Tel3Options): JQuery<TElement>;
+        tel3(method: 'instance'): Tel3 | undefined;
+        tel3(method: string, ...args: unknown[]): unknown;
+    }
+}

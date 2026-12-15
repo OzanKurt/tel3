@@ -40,6 +40,24 @@ describe('React', () => {
     });
 });
 
+describe('React ref and echo', () => {
+    it('exposes the instance through ref, keeps tel3__input and never echoes a programmatic value', async () => {
+        document.body.innerHTML = '<div id="root"></div>';
+        const root = createRoot(document.getElementById('root')!);
+        const onChange = vi.fn();
+        const r = { current: null as unknown };
+        await act(async () =>
+            root.render(createElement(Tel3Input, { ref: r as never, value: '0532 123 45 67', onChange, inputClassName: 'form-control', options: { initialCountry: 'tr', flags: 'none' } })),
+        );
+        expect((r.current as { getNumber(): string }).getNumber()).toBe('+905321234567');
+        const input = document.querySelector('input')!;
+        expect(input.className).toBe('tel3__input form-control');
+        expect(onChange).not.toHaveBeenCalled();
+        await act(async () => root.unmount());
+        expect(r.current).toBeNull();
+    });
+});
+
 describe('Vue', () => {
     it('supports v-model', async () => {
         document.body.innerHTML = '<div id="app"></div>';
