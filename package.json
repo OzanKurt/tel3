@@ -11,47 +11,47 @@
     "exports": {
         ".": {
             "types": "./dist/index.d.ts",
-            "import": "./dist/index.js"
+            "default": "./dist/index.js"
         },
         "./utils": {
             "types": "./dist/utils.d.ts",
-            "import": "./dist/utils.js"
+            "default": "./dist/utils.js"
         },
         "./utils-max": {
             "types": "./dist/utils-max.d.ts",
-            "import": "./dist/utils-max.js"
+            "default": "./dist/utils-max.js"
         },
         "./compat": {
             "types": "./dist/compat.d.ts",
-            "import": "./dist/compat.js"
+            "default": "./dist/compat.js"
         },
         "./element": {
             "types": "./dist/element.d.ts",
-            "import": "./dist/element.js"
+            "default": "./dist/element.js"
         },
         "./i18n/*": {
             "types": "./dist/i18n/*.d.ts",
-            "import": "./dist/i18n/*.js"
+            "default": "./dist/i18n/*.js"
         },
         "./react": {
             "types": "./dist/frameworks/react.d.ts",
-            "import": "./dist/frameworks/react.js"
+            "default": "./dist/frameworks/react.js"
         },
         "./vue": {
             "types": "./dist/frameworks/vue.d.ts",
-            "import": "./dist/frameworks/vue.js"
+            "default": "./dist/frameworks/vue.js"
         },
         "./alpine": {
             "types": "./dist/frameworks/alpine.d.ts",
-            "import": "./dist/frameworks/alpine.js"
+            "default": "./dist/frameworks/alpine.js"
         },
         "./svelte": {
             "types": "./dist/frameworks/svelte.d.ts",
-            "import": "./dist/frameworks/svelte.js"
+            "default": "./dist/frameworks/svelte.js"
         },
         "./jquery": {
             "types": "./dist/frameworks/jquery.d.ts",
-            "import": "./dist/frameworks/jquery.js"
+            "default": "./dist/frameworks/jquery.js"
         },
         "./angular": {
             "types": "./dist/frameworks/angular/index.d.ts",
@@ -74,6 +74,7 @@
     ],
     "sideEffects": [
         "*.css",
+        "./src/global-setup.ts",
         "./dist/element.js",
         "./dist/frameworks/jquery.js",
         "./dist/tel3.global.js",

@@ -9,8 +9,9 @@ const globalPlugin = (bundleUtils: boolean): Plugin => ({
     name: 'tel3-global',
     setup(build) {
         build.onResolve({ filter: /loaders\.generated$/ }, () => ({ path: src('flags/loaders.none.ts') }));
-        // The bundled engine is the min one; utils-max still loads from next to the script.
-        build.onResolve({ filter: bundleUtils ? /^\.\/utils-max$/ : /^\.\/utils(-max)?$/ }, () => ({ path: src('global-utils-local.ts') }));
+        // utils-max always loads on demand from next to the script; utils too unless bundled.
+        build.onResolve({ filter: /^\.\/utils-max$/ }, () => ({ path: src('global-utils-max-local.ts') }));
+        if (!bundleUtils) build.onResolve({ filter: /^\.\/utils$/ }, () => ({ path: src('global-utils-local.ts') }));
     },
 });
 

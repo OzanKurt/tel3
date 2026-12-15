@@ -4,7 +4,7 @@
  *   import '@ozankurt/tel3/themes/bootstrap5';
  *   createTel3(el, { theme: 'bootstrap5' });   // with class="form-control" on the input
  */
-.tel3--theme-bootstrap5 {
+:is(.tel3, .tel3__dropdown).tel3--theme-bootstrap5 {
     --t3-surface: var(--bs-body-bg, #fff);
     --t3-surface-muted: var(--bs-tertiary-bg, #f8f9fa);
     --t3-content: var(--bs-body-color, #212529);

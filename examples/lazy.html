@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>tel3 lazy script-tag build</title>
+    <link rel="stylesheet" href="../src/tel3.css">
+    <style>
+        body { font: 15px/1.5 system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+        input[type=tel] { font: inherit; padding: 0.55rem 0.7rem; border: 1px solid #d1d5db; border-radius: 0.45rem; }
+    </style>
+</head>
+<body>
+    <h1>tel3.global.js</h1>
+    <p>Engine loads from <code>utils.js</code> next to the script on first use; UI strings follow <code>&lt;html lang="de"&gt;</code>.</p>
+    <form id="f">
+        <tel3-input name="phone" initial-country="de" hidden-country="phone_country" utils="max"></tel3-input>
+    </form>
+    <pre id="out"></pre>
+    <script src="../dist/tel3.global.js"></script>
+    <script>
+        const el = document.querySelector('tel3-input');
+        el.addEventListener('input', () => {
+            document.getElementById('out').textContent = JSON.stringify({ value: el.value, type: el.tel3.getNumberType(), posted: Object.fromEntries(new FormData(document.getElementById('f'))) });
+        });
+    </script>
+</body>
+</html>

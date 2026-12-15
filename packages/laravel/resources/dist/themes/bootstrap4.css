@@ -4,7 +4,7 @@
  *   import '@ozankurt/tel3/themes/bootstrap4';
  *   createTel3(el, { theme: 'bootstrap4' });   // with class="form-control" on the input
  */
-.tel3--theme-bootstrap4 {
+:is(.tel3, .tel3__dropdown).tel3--theme-bootstrap4 {
     --t3-surface: #fff;
     --t3-surface-muted: #f8f9fa;
     --t3-content: #495057;

@@ -2,7 +2,7 @@
 // (a CDN request leaks the visitor's IP, a KVKK/GDPR problem):
 //  - dist/flags/{iso2}.svg for `flags: "url"` and the script-tag builds
 //  - packages/laravel/resources/dist: the script-tag build, its engine, CSS and flags
-import { copyFileSync, cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 
@@ -13,6 +13,15 @@ const isos = readdirSync('src/flags/svg').map((f) => f.slice(0, 2));
 mkdirSync('dist/flags', { recursive: true });
 for (const iso of isos) copyFileSync(join(flagSrc, `${iso.toUpperCase()}.svg`), `dist/flags/${iso}.svg`);
 copyFileSync(join(flagSrc, '..', 'LICENSE'), 'dist/flags/LICENSE');
+
+// React Server Components (Next App Router) need the directive on the client entry; esbuild drops it when bundling.
+const react = 'dist/frameworks/react.js';
+const code = readFileSync(react, 'utf8');
+if (!code.startsWith('"use client"')) writeFileSync(react, `"use client";\n${code}`);
+
+// Script-tag users copy dist/ as a whole, so the styles go there too.
+cpSync('src/tel3.css', 'dist/tel3.css');
+cpSync('src/themes', 'dist/themes', { recursive: true });
 
 const out = 'packages/laravel/resources/dist';
 rmSync(out, { recursive: true, force: true });
