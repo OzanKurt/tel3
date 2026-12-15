@@ -1,0 +1,17 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "outDir": ".angular-out",
+        "rootDir": "src",
+        "experimentalDecorators": true,
+        "verbatimModuleSyntax": false,
+        "declaration": true,
+        "sourceMap": false,
+        "noEmit": false
+    },
+    "angularCompilerOptions": {
+        "compilationMode": "partial",
+        "strictTemplates": true
+    },
+    "files": ["src/frameworks/angular/index.ts"]
+}
