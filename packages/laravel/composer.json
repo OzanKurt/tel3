@@ -1,0 +1,46 @@
+{
+    "name": "ozankurt/laravel-tel3",
+    "description": "Laravel companion for @ozankurt/tel3: phone validation rules, an E.164 cast, a PhoneNumber value object and a Blade component for the <tel3-input> element.",
+    "type": "library",
+    "license": "MIT",
+    "authors": [
+        { "name": "Ozan Kurt" }
+    ],
+    "keywords": ["laravel", "tel3", "intl-tel-input", "phone", "validation", "libphonenumber", "e164", "blade", "livewire"],
+    "require": {
+        "php": "^8.2",
+        "giggsey/libphonenumber-for-php-lite": "^9.0",
+        "illuminate/contracts": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/database": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/support": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/validation": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/view": "^11.0 || ^12.0 || ^13.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^9.0 || ^10.0 || ^11.0",
+        "pestphp/pest": "^3.0 || ^4.0"
+    },
+    "autoload": {
+        "psr-4": { "OzanKurt\\Tel3\\": "src/" },
+        "files": ["src/helpers.php"]
+    },
+    "autoload-dev": {
+        "psr-4": { "OzanKurt\\Tel3\\Tests\\": "tests/" }
+    },
+    "extra": {
+        "laravel": {
+            "providers": ["OzanKurt\\Tel3\\Tel3ServiceProvider"]
+        }
+    },
+    "scripts": {
+        "test": "pest"
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    }
+}

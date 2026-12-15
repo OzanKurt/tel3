@@ -1,0 +1,28 @@
+/*
+ * @ozankurt/tel3 Bootstrap 4 preset. Maps tel3's tokens onto Bootstrap's CSS
+ * variables (Bootstrap 4 has no CSS variables for these, so the values are the BS4 defaults).
+ *   import '@ozankurt/tel3/themes/bootstrap4';
+ *   createTel3(el, { theme: 'bootstrap4' });   // with class="form-control" on the input
+ */
+.tel3--theme-bootstrap4 {
+    --t3-surface: #fff;
+    --t3-surface-muted: #f8f9fa;
+    --t3-content: #495057;
+    --t3-muted: #6c757d;
+    --t3-border: #ced4da;
+    --t3-primary-500: var(--primary, #007bff);
+    --t3-danger-500: var(--danger, #dc3545);
+}
+.tel3--theme-bootstrap4.tel3__dropdown,
+.tel3--theme-bootstrap4 .tel3__search {
+    border-radius: 0.25rem;
+}
+.tel3--theme-bootstrap4 .tel3__selected {
+    border-start-start-radius: 0.25rem;
+    border-end-start-radius: 0.25rem;
+}
+.input-group > .tel3--theme-bootstrap4 {
+    flex: 1 1 auto;
+    width: 1%;
+    min-width: 0;
+}
