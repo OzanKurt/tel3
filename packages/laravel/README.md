@@ -13,12 +13,12 @@ composer require ozankurt/laravel-tel3
     @tel3Scripts
 </head>
 
-<x-tel3::input name="phone" initial-country="tr" separate-dial-code preferred-countries="tr,de" class="form-control" />
+<x-tel3::input name="phone" initial-country="tr" separate-dial-code preferred-countries="tr,de" input-class="form-control" />
 ```
 
-`@tel3Scripts` prints the stylesheet and script tags for `/vendor/tel3/...`, served by the package's route. The component renders `<tel3-input>`, adds a hidden `phone_country` input and restores `old()` values. Every attribute goes to the element (see the tel3 README for the list). Apps that bundle with Vite can skip `@tel3Scripts` and `import '@ozankurt/tel3/element'` instead.
+`@tel3Scripts` prints the stylesheet and script tags for `/vendor/tel3/...`, served by the package's route; `@tel3Scripts('bootstrap5')` (or `bootstrap4`, `tailwind`) adds a theme preset. The component renders `<tel3-input>`. The form posts the E.164 number under `name` and the country under `phone_country`, so validated data can go straight into the cast; array names such as `rows[0][phone]` post `rows[0][phone_country]`. After a failed validation the number and the country come back from `old()`. Every other attribute goes to the element (see the tel3 README); `input-class` styles the visible input. Apps that bundle with Vite can skip `@tel3Scripts` and `import '@ozankurt/tel3/element'` instead.
 
-Livewire: `<x-tel3::input name="phone" wire:model="phone" />` binds the E.164 value.
+Livewire: `<x-tel3::input name="phone" wire:model.blur="phone" />` binds the E.164 value; the component adds `wire:ignore` so re-renders keep the widget. Prefer `.blur` or `.live.debounce` over plain `.live`.
 
 ## Validation
 
@@ -33,7 +33,7 @@ $request->validate([
 
 String form: `'phone'`, `'phone:TR,DE'`, `'phone:TR,strict'`, `'phone:mobile'`, `'phone:field=phone_country'`.
 
-Numbers with `+` parse on their own. Others use the country field, then the listed countries, then `config('tel3.default_country')`. Messages ship in en, tr and de (`vendor:publish --tag=tel3-lang`).
+Numbers with `+` parse on their own. Others try the country field, then the listed countries, then `config('tel3.default_country')`. `countryField('rows.*.country')` resolves `*` to the validated row. Unknown type names throw. Messages ship in en, tr and de (`vendor:publish --tag=tel3-lang`); an app's own `validation.phone` message wins.
 
 ## PhoneNumber and the cast
 
@@ -52,7 +52,7 @@ $user->phone->international();   // "+90 532 123 45 67"
 phone('0532 123 45 67', 'TR')->isOfType('mobile');   // true
 ```
 
-The cast stores E.164 and throws on invalid numbers, so validate first.
+The cast stores E.164 and throws when you set an invalid number, so validate first. Rows that already hold an invalid value still load and save unchanged, and `toArray()` / JSON give the stored string. A non-E.164 row is rewritten as E.164 on its next save. `PhoneNumber::of()` never throws: check `isValid()` before trusting the formatters.
 
 ## Config
 

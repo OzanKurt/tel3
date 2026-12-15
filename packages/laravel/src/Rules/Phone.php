@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Contracts\Validation\DataAwareRule;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Arr;
+use InvalidArgumentException;
 use OzanKurt\Tel3\PhoneNumber;
 
 /**
@@ -13,8 +14,9 @@ use OzanKurt\Tel3\PhoneNumber;
  *
  *   'phone' => ['required', Phone::make()->countryField('phone_country')->type('mobile')]
  *   'phone' => ['required', (new Phone)->country('TR', 'DE')->onlyCountries()]
+ *   'rows.*.phone' => [Phone::make()->countryField('rows.*.country')]
  *
- * Numbers with "+" parse on their own; others use the country field's value,
+ * Numbers with "+" parse on their own; others try the country field's value,
  * then the listed countries, then config('tel3.default_country').
  */
 class Phone implements DataAwareRule, ValidationRule
@@ -44,7 +46,7 @@ class Phone implements DataAwareRule, ValidationRule
         return $this;
     }
 
-    /** Read the country from another input, e.g. tel3's hidden country input. */
+    /** Read the country from another input, e.g. tel3's hidden country input. "*" matches the validated row. */
     public function countryField(string $field): static
     {
         $this->countryField = $field;
@@ -52,9 +54,14 @@ class Phone implements DataAwareRule, ValidationRule
         return $this;
     }
 
+    /** @throws InvalidArgumentException for names not in PhoneNumber::TYPES */
     public function type(string ...$types): static
     {
-        $this->types = array_map('strtolower', $types);
+        $types = array_map('strtolower', $types);
+        if ($unknown = array_diff($types, array_keys(PhoneNumber::TYPES))) {
+            throw new InvalidArgumentException('Unknown phone number type: '.implode(', ', $unknown).'.');
+        }
+        $this->types = $types;
 
         return $this;
     }
@@ -84,16 +91,21 @@ class Phone implements DataAwareRule, ValidationRule
         return $this;
     }
 
-    public function passes(mixed $value): bool
+    /** @param  string|null  $attribute  the validated key, used to resolve "*" in the country field */
+    public function passes(mixed $value, ?string $attribute = null): bool
     {
         if (! is_string($value) && ! is_int($value)) {
             return false;
         }
         $countries = $this->countries;
-        if ($this->countryField && ($field = Arr::get($this->data, $this->countryField))) {
-            array_unshift($countries, strtoupper((string) $field));
+        $field = $this->countryField ? Arr::get($this->data, $this->resolveField($attribute)) : null;
+        if (is_string($field) && preg_match('/^[A-Za-z]{2}$/', $field)) {
+            array_unshift($countries, strtoupper($field));
         }
-        $phone = PhoneNumber::of((string) $value, $countries ?: null);
+        if ($default = config('tel3.default_country')) {
+            $countries[] = strtoupper($default);
+        }
+        $phone = PhoneNumber::of((string) $value, array_values(array_unique($countries)) ?: null);
 
         return $phone->isValid()
             && (! $this->restrictCountries || ! $this->countries || $phone->isOfCountry($this->countries))
@@ -102,8 +114,23 @@ class Phone implements DataAwareRule, ValidationRule
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (! $this->passes($value)) {
-            $fail('tel3::validation.phone')->translate();
+        if (! $this->passes($value, $attribute)) {
+            // An app's own validation.phone message wins over the package's.
+            $fail(trans()->has('validation.phone') ? 'validation.phone' : 'tel3::validation.phone')->translate();
         }
+    }
+
+    /** "rows.*.country" + "rows.3.phone" => "rows.3.country". */
+    protected function resolveField(?string $attribute): string
+    {
+        $field = (string) $this->countryField;
+        if ($attribute === null || ! str_contains($field, '*')) {
+            return $field;
+        }
+        $indices = array_values(array_filter(explode('.', $attribute), static fn ($s) => ctype_digit($s)));
+
+        return preg_replace_callback('/\*/', static function () use (&$indices) {
+            return array_shift($indices) ?? '*';
+        }, $field);
     }
 }

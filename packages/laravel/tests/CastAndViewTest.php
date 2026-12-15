@@ -33,7 +33,8 @@ it('renders the blade component', function () {
     config(['tel3.defaults' => ['preferred-countries' => 'tr,de']]);
     $html = Blade::render('<x-tel3::input name="phone" value="+905321234567" initial-country="tr" separate-dial-code class="form-control" />');
     expect($html)->toContain('<tel3-input')
-        ->toContain('name="phone"')
+        ->toContain('hidden-phone="phone"')
+        ->not->toContain(' name="phone"')
         ->toContain('value="+905321234567"')
         ->toContain('hidden-country="phone_country"')
         ->toContain('initial-country="tr"')
@@ -55,4 +56,46 @@ it('serves bundled assets and refuses traversal', function () {
     $this->get('/vendor/tel3/../composer.json')->assertNotFound();
     $this->get('/vendor/tel3/..%2F..%2Fcomposer.json')->assertNotFound();
     $this->get('/vendor/tel3/README.md')->assertNotFound();
+});
+
+it('loads and saves rows that hold an invalid legacy value', function () {
+    $c = (new Contact())->setRawAttributes(['phone' => '123'], true);
+    expect((string) $c->phone)->toBe('123')
+        ->and($c->toArray()['phone'])->toBe('123')
+        ->and($c->isDirty())->toBeFalse();
+});
+
+it('serializes as the stored string', function () {
+    $c = new Contact(['phone' => '+905321234567']);
+    expect($c->toArray()['phone'])->toBe('+905321234567')
+        ->and(json_decode($c->toJson(), true)['phone'])->toBe('+905321234567');
+});
+
+it('restores the old country over initial-country and supports array names', function () {
+    session()->flashInput(['rows' => [['phone' => '+4930123456', 'phone_country' => 'de']]]);
+    $this->app['request']->setLaravelSession(app('session.store'));
+    $html = Blade::render('<x-tel3::input name="rows[0][phone]" initial-country="tr" />');
+    expect($html)->toContain('hidden-country="rows[0][phone_country]"')
+        ->toContain('initial-country="de"')
+        ->toContain('value="+4930123456"');
+});
+
+it('ignores array old input instead of failing', function () {
+    session()->flashInput(['phone' => ['x'], 'phone_country' => ['y']]);
+    $this->app['request']->setLaravelSession(app('session.store'));
+    expect(Blade::render('<x-tel3::input name="phone" />'))->toContain('<tel3-input');
+});
+
+it('adds wire:ignore with wire:model', function () {
+    expect(Blade::render('<x-tel3::input name="phone" wire:model="phone" />'))->toContain('wire:ignore');
+});
+
+it('answers 304 and refuses null bytes', function () {
+    $etag = $this->get('/vendor/tel3/tel3.css?v=1')->assertHeader('X-Content-Type-Options', 'nosniff')->headers->get('ETag');
+    $this->get('/vendor/tel3/tel3.css?v=1', ['If-None-Match' => $etag])->assertStatus(304);
+    $this->get('/vendor/tel3/tel3.css%00.js')->assertNotFound();
+});
+
+it('links a theme stylesheet on request', function () {
+    expect(Blade::render("@tel3Scripts('bootstrap5')"))->toContain('/vendor/tel3/themes/bootstrap5.css?v=');
 });

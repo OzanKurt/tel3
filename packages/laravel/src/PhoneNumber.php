@@ -16,7 +16,8 @@ use Stringable;
  */
 final class PhoneNumber implements JsonSerializable, Stringable
 {
-    private const TYPES = [
+    /** Type names accepted by isOfType() and the Phone rule. */
+    public const TYPES = [
         'fixed_line' => PhoneNumberType::FIXED_LINE,
         'mobile' => PhoneNumberType::MOBILE,
         'fixed_line_or_mobile' => PhoneNumberType::FIXED_LINE_OR_MOBILE,
@@ -43,7 +44,7 @@ final class PhoneNumber implements JsonSerializable, Stringable
         $util = PhoneNumberUtil::getInstance();
         $countries = array_values(array_filter(array_map(
             static fn ($c) => strtoupper(trim((string) $c)),
-            (array) ($country ?? config('tel3.default_country')),
+            (array) ($country ?: config('tel3.default_country')),
         )));
 
         if ($number === '') {

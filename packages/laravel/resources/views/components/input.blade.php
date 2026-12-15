@@ -1,12 +1,16 @@
 @php
-    $defaults = config('tel3.defaults', []);
     $countryName = $countryInputName();
-    $current = old($name, $value);
-    $merged = $attributes->merge(array_filter([
-        'name' => $name,
-        'value' => $current,
+    $old = old(\OzanKurt\Tel3\View\Components\Input::dotted($name), $value);
+    $oldCountry = $countryName ? old(\OzanKurt\Tel3\View\Components\Input::dotted($countryName)) : null;
+    $wireModel = collect($attributes->getAttributes())->keys()->contains(fn ($k) => str_starts_with($k, 'wire:model'));
+    // Defaults < the tag's own attributes < what the component computes.
+    $attrs = array_merge(config('tel3.defaults', []), $attributes->getAttributes(), array_filter([
+        'hidden-phone' => $name,
+        'value' => is_string($old) ? $old : null,
         'hidden-country' => $countryName,
-        'country' => $countryName ? old($countryName) : null,
-    ], fn ($v) => $v !== null && $v !== ''))->merge($defaults);
+        'initial-country' => is_string($oldCountry) && $oldCountry !== '' ? $oldCountry : null,
+        'wire:ignore' => $wireModel ?: null,
+    ], fn ($v) => $v !== null && $v !== ''));
+    unset($attrs['name']);
 @endphp
-<tel3-input {{ $merged }}></tel3-input>
+<tel3-input {{ new \Illuminate\View\ComponentAttributeBag($attrs) }}></tel3-input>

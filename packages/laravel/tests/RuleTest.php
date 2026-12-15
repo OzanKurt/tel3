@@ -45,3 +45,22 @@ it('has translated messages', function () {
     $v = Validator::make(['telefon' => 'x'], ['telefon' => 'phone']);
     expect($v->errors()->first('telefon'))->toBe('telefon alanı geçerli bir telefon numarası olmalıdır.');
 });
+
+it('does not crash on array country input', function () {
+    $v = Validator::make(['p' => '05321234567', 'c' => ['x']], ['p' => [Phone::make()->countryField('c')]]);
+    expect($v->fails())->toBeTrue();
+});
+
+it('resolves wildcards in the country field', function () {
+    $v = Validator::make(['rows' => [['p' => '0532 123 45 67', 'c' => 'TR']]], ['rows.*.p' => [Phone::make()->countryField('rows.*.c')]]);
+    expect($v->passes())->toBeTrue();
+});
+
+it('falls back to the default country', function () {
+    config(['tel3.default_country' => 'TR']);
+    expect(Phone::make()->country('GB')->passes('0532 123 45 67'))->toBeTrue();
+});
+
+it('rejects unknown type names', function () {
+    Phone::make()->type('mobil');
+})->throws(InvalidArgumentException::class);
