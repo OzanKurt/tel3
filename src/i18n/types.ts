@@ -7,8 +7,8 @@ export interface Locale {
     selectedCountry: string;
     noCountrySelected: string;
     noResults: string;
-    /** Live-region text; `{count}` is replaced. */
-    results: string;
+    /** Live-region text: a string with `{count}`, or a function for languages with several plural forms. */
+    results: string | ((count: number) => string);
     oneResult: string;
     closeLabel: string;
     errors: {

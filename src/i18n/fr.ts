@@ -12,7 +12,7 @@ export const fr: Locale = {
     closeLabel: 'Fermer',
     errors: {
         INVALID: 'Numéro invalide',
-        INVALID_COUNTRY: 'Indicatif pays invalide',
+        INVALID_COUNTRY: 'Indicatif de pays invalide',
         NOT_A_NUMBER: 'Ce n\'est pas un numéro',
         TOO_SHORT: 'Numéro trop court',
         TOO_LONG: 'Numéro trop long',

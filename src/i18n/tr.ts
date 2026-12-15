@@ -13,7 +13,7 @@ export const tr: Locale = {
     errors: {
         INVALID: 'Geçersiz numara',
         INVALID_COUNTRY: 'Geçersiz ülke kodu',
-        NOT_A_NUMBER: 'Numara değil',
+        NOT_A_NUMBER: 'Geçerli bir numara değil',
         TOO_SHORT: 'Numara çok kısa',
         TOO_LONG: 'Numara çok uzun',
         INVALID_LENGTH: 'Geçersiz numara uzunluğu',

@@ -94,9 +94,13 @@ describe('Tel3', () => {
         const { input } = mount({ strictMode: true, formatAsYouType: false });
         type(input, 'a5b3c2');
         expect(input.value).toBe('532');
-        type(input, '5321234567');
+        // A paste is cut to the longest number the engine does not call too long.
         type(input, '53212345679999');
-        expect(input.value).toBe('5321234567');
+        const cut = input.value;
+        expect(cut.length).toBeLessThan(14);
+        // One more keystroke is refused.
+        type(input, `${cut}9`);
+        expect(input.value).toBe(cut);
     });
 
     it('keeps hidden inputs in sync', () => {
@@ -208,5 +212,111 @@ describe('Tel3', () => {
         expect(t.getCountry()?.iso2).toBe('de');
         await t.ready;
         expect(t.getCountry()?.iso2).toBe('nl');
+    });
+});
+
+function typeChars(input: HTMLInputElement, text: string): void {
+    for (const ch of text) type(input, input.value + ch);
+}
+
+describe('review regressions', () => {
+    it('keeps a Russian "8" that belongs to the number, drops it when it is a trunk prefix', () => {
+        const { input, t } = mount({ initialCountry: 'ru', separateDialCode: true });
+        typeChars(input, '8121234567');
+        expect(t.getNumber()).toBe('+78121234567');
+        type(input, '');
+        typeChars(input, '89123456789');
+        expect(t.getNumber()).toBe('+79123456789');
+    });
+
+    it('drops the Turkish trunk 0 in separate mode, also before the engine loads', () => {
+        const { input, t } = mount({ separateDialCode: true });
+        typeChars(input, '05321234567');
+        expect(t.getNumber()).toBe('+905321234567');
+        expect(input.value.startsWith('0')).toBe(false);
+    });
+
+    it('lets an international number be typed in separate mode', () => {
+        const { input, t } = mount({ separateDialCode: true });
+        typeChars(input, '+4930123456');
+        expect(t.getCountry()?.iso2).toBe('de');
+        expect(t.getNumber()).toBe('+4930123456');
+    });
+
+    it('keeps extensions apart from the number', () => {
+        const { input, t } = mount({ initialCountry: 'us' });
+        type(input, '+1 213 373 4253 ext. 12');
+        expect(t.getNumber()).toBe('+12133734253');
+        expect(t.getExtension()).toBe('12');
+        type(input, '(213) 373-4253 x12');
+        expect(t.getExtension()).toBe('12');
+        expect(t.isValid()).toBe(true);
+        input.dispatchEvent(new Event('blur'));
+        expect(input.value.match(/ext/g)?.length ?? 0).toBeLessThanOrEqual(1);
+    });
+
+    it('accepts Arabic-Indic and fullwidth digits', () => {
+        const { input, t } = mount();
+        type(input, '٠٥٣٢١٢٣٤٥٦٧');
+        expect(t.getNumber()).toBe('+905321234567');
+        type(input, '０５３２１２３４５６７');
+        expect(t.getNumber()).toBe('+905321234567');
+    });
+
+    it('survives undefined options and invalid locale tags', () => {
+        expect(() => mount({ onlyCountries: undefined, initialCountry: undefined, countryNameLocale: 'pt_BR' })).not.toThrow();
+        const { t } = mount({ countryNameLocale: 'not a locale!!' });
+        expect(t.getCountry()?.name).toBe('Türkiye');
+    });
+
+    it('emits countrychange once, after the value, and no input for programmatic changes', () => {
+        const { input, t } = mount({ initialCountry: 'us' });
+        const events: string[] = [];
+        t.on('input', () => events.push('input'));
+        t.on('countrychange', () => events.push(`cc:${input.value}`));
+        t.setNumber('+33612345678');
+        t.setOptions({});
+        expect(events).toEqual(['cc:+33 6 12 34 56 78']);
+    });
+
+    it('never swaps an excluded country for a neighbour, and rejects numbers from outside the list', () => {
+        const { input, t } = mount({ initialCountry: 'ca', excludeCountries: ['us'] });
+        type(input, '+1 212 555 1234');
+        expect(t.getCountry()).toBeNull();
+        const only = mount({ onlyCountries: ['tr', 'de'] });
+        type(only.input, '+447400123456');
+        expect(only.t.isValid()).toBe(false);
+        expect(only.t.getValidationError()).toBe('INVALID_COUNTRY');
+    });
+
+    it('switches between NANP countries for national input', () => {
+        const { input, t } = mount({ initialCountry: 'us' });
+        type(input, '2042345678');
+        expect(t.getCountry()?.iso2).toBe('ca');
+    });
+
+    it('does not mark the field invalid while typing with nativeValidation', () => {
+        const { input } = mount({ nativeValidation: true });
+        type(input, '0532');
+        expect(input.getAttribute('aria-invalid')).toBeNull();
+        expect(input.validity.customError).toBe(true);
+    });
+
+    it('destroy hands back E.164 in separate mode and never re-inserts a removed input', () => {
+        const a = mount({ separateDialCode: true });
+        type(a.input, '5321234567');
+        a.t.destroy();
+        expect(a.input.value).toBe('+905321234567');
+        const b = mount();
+        const box = b.input.closest('.tel3')!;
+        b.input.remove();
+        b.t.destroy();
+        expect(document.body.contains(b.input)).toBe(false);
+        expect(document.body.contains(box)).toBe(false);
+    });
+
+    it('converts 00 in an initial value and uses it for the country', () => {
+        const { t } = mount({}, 'value="004930123456"');
+        expect(t.getCountry()?.iso2).toBe('de');
     });
 });

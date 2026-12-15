@@ -5,19 +5,24 @@
  *  - in-flow (parent === null): the dropdown stays inside the wrap and is laid
  *    out by CSS; we only toggle a flip-up class when there's no room below.
  *  - portaled (parent !== null): the dropdown is moved into `parent` and placed
- *    with inline coords. Portaling into a modal/dialog ancestor is what makes
- *    tel3 work inside Bootstrap 4/5/6 and Alpine (`x-trap`) modals: the
- *    modal's focus trap treats the search input as "inside" the modal, and the
- *    dropdown escapes any `overflow:hidden` clipping.
+ *    with viewport (fixed) coordinates. Portaling into a modal/dialog ancestor
+ *    is what makes tel3 work inside Bootstrap 4/5/6 modals, native <dialog>
+ *    and Alpine (`x-trap`) modals: the modal's focus trap treats the search
+ *    input as "inside" the modal, and the dropdown escapes any
+ *    `overflow:hidden` clipping. Fixed coordinates need no knowledge of the
+ *    parent's scroll offset or positioning.
  */
 
 export type DropdownParent = 'auto' | 'self' | 'body' | HTMLElement;
 
-const MODAL_SELECTOR = '.modal, [role="dialog"], [x-trap], .fixed[x-data]';
+const MODAL_SELECTOR = 'dialog, .modal, [role="dialog"], [x-trap], .fixed[x-data]';
+const MIN_WIDTH = 288;
+const EDGE = 8;
 
 /** Resolve where the dropdown should live. null => keep it in-flow in the wrap. */
 export function resolveDropdownParent(control: HTMLElement, appendTo: DropdownParent): HTMLElement | null {
-    if (appendTo instanceof HTMLElement) return appendTo;
+    // nodeType instead of instanceof: an element from another frame is still an element.
+    if (typeof appendTo === 'object' && appendTo?.nodeType === 1) return appendTo;
     if (appendTo === 'self') return null;
     if (appendTo === 'body') return document.body;
     // 'auto': portal into a modal/dialog ancestor if present, else stay in-flow.
@@ -35,54 +40,33 @@ export function computeFlip(
     return spaceBelow < dropdownHeight && spaceAbove > spaceBelow;
 }
 
-/** Place a portaled dropdown with inline coordinates relative to `parent`. */
-export function placeDropdown(
-    control: HTMLElement,
-    dropdown: HTMLElement,
-    parent: HTMLElement,
-    gap: number,
-    z: number,
-): void {
+/** Place a portaled dropdown with fixed (viewport) coordinates, clamped to the screen. */
+export function placeDropdown(control: HTMLElement, dropdown: HTMLElement, gap: number, z: number): void {
     const cr = control.getBoundingClientRect();
-    const flipUp = computeFlip(cr, dropdown.offsetHeight || 0, window.innerHeight);
+    const vw = document.documentElement.clientWidth;
+    const vh = window.innerHeight;
     const s = dropdown.style;
+    s.position = 'fixed';
     s.zIndex = String(z);
     s.right = 'auto';
-    s.width = `${cr.width}px`;
-
-    if (parent === document.body) {
-        s.position = 'fixed';
-        s.left = `${cr.left}px`;
-        if (flipUp) {
-            s.top = 'auto';
-            s.bottom = `${window.innerHeight - cr.top + gap}px`;
-        } else {
-            s.bottom = 'auto';
-            s.top = `${cr.bottom + gap}px`;
-        }
+    const width = Math.min(Math.max(cr.width, MIN_WIDTH), vw - 2 * EDGE);
+    s.width = `${width}px`;
+    s.left = `${Math.max(EDGE, Math.min(cr.left, vw - width - EDGE))}px`;
+    s.maxHeight = '';
+    const flipUp = computeFlip(cr, dropdown.offsetHeight || 0, vh);
+    const room = (flipUp ? cr.top : vh - cr.bottom) - gap - EDGE;
+    s.maxHeight = `${Math.max(160, Math.min(320, room))}px`;
+    if (flipUp) {
+        s.top = 'auto';
+        s.bottom = `${vh - cr.top + gap}px`;
     } else {
-        const pr = parent.getBoundingClientRect();
-        s.position = 'absolute';
-        s.left = `${cr.left - pr.left + parent.scrollLeft}px`;
-        if (flipUp) {
-            s.top = 'auto';
-            s.bottom = `${pr.height - (cr.top - pr.top) + gap}px`;
-        } else {
-            s.bottom = 'auto';
-            s.top = `${cr.bottom - pr.top + parent.scrollTop + gap}px`;
-        }
+        s.bottom = 'auto';
+        s.top = `${cr.bottom + gap}px`;
     }
 }
 
-/** Clear inline coords applied by placeDropdown so CSS takes over again. */
+/** Clear inline coords applied by placeDropdown or in-flow placement so CSS takes over again. */
 export function resetDropdown(dropdown: HTMLElement): void {
     const s = dropdown.style;
-    s.position = '';
-    s.top = '';
-    s.bottom = '';
-    s.left = '';
-    s.right = '';
-    s.width = '';
-    s.zIndex = '';
-    s.display = '';
+    for (const k of ['position', 'top', 'bottom', 'left', 'right', 'width', 'zIndex', 'display', 'maxHeight'] as const) s[k] = '';
 }

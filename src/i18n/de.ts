@@ -13,7 +13,7 @@ export const de: Locale = {
     errors: {
         INVALID: 'Ungültige Nummer',
         INVALID_COUNTRY: 'Ungültige Ländervorwahl',
-        NOT_A_NUMBER: 'Keine Nummer',
+        NOT_A_NUMBER: 'Keine gültige Telefonnummer',
         TOO_SHORT: 'Nummer ist zu kurz',
         TOO_LONG: 'Nummer ist zu lang',
         INVALID_LENGTH: 'Ungültige Nummernlänge',

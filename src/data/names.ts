@@ -1,7 +1,7 @@
 /**
  * Country names come from Intl.DisplayNames, so every locale works without
- * shipping name tables. Search keys combine the localized name, the English
- * name, the ISO2 code and the dial code, all folded (case and diacritics).
+ * shipping name tables. Search keys combine the localized and the English
+ * name, folded (case and diacritics); ISO2 and dial code are matched apart.
  */
 
 const cache = new Map<string, Intl.DisplayNames | null>();
@@ -12,7 +12,8 @@ function displayNames(locale: string): Intl.DisplayNames | null {
         try {
             dn = new Intl.DisplayNames([locale, 'en'], { type: 'region', fallback: 'code' });
         } catch {
-            dn = null;
+            // An invalid tag still gets English names rather than ISO codes.
+            dn = locale === 'en' ? null : displayNames('en');
         }
         cache.set(locale, dn);
     }
