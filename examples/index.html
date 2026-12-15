@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>tel3 examples</title>
+    <link rel="stylesheet" href="../src/tel3.css">
+    <style>
+        body { font: 15px/1.5 system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
+        h1 { margin-bottom: 0.25rem; }
+        section { margin: 2rem 0; }
+        label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
+        input[type=tel] { font: inherit; padding: 0.55rem 0.7rem; border: 1px solid #d1d5db; border-radius: 0.45rem; }
+        input[type=tel]:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgb(59 130 246 / 0.25); }
+        output, pre { display: block; margin-top: 0.4rem; font: 13px ui-monospace, monospace; color: #4b5563; white-space: pre-wrap; }
+        .note { color: #6b7280; }
+    </style>
+</head>
+<body>
+    <h1>tel3</h1>
+    <p class="note">Script-tag build. Every file (script, engine, flags) is served from this folder: no third-party requests.</p>
+
+    <section>
+        <label for="basic">Default (auto country from the browser language)</label>
+        <input id="basic" type="tel" name="basic">
+        <output id="basic-out"></output>
+    </section>
+
+    <section>
+        <label for="separate">Separate dial code, preferred countries, strict mode, native validation</label>
+        <form id="form">
+            <input id="separate" type="tel" name="phone" required>
+            <button>Submit</button>
+        </form>
+        <output id="separate-out"></output>
+    </section>
+
+    <section>
+        <label for="wc">Web Component</label>
+        <tel3-input id="wc" name="wc" initial-country="de" hidden-country="wc_country" utils="none"></tel3-input>
+        <output id="wc-out"></output>
+    </section>
+
+    <section dir="rtl">
+        <label for="rtl">RTL, Arabic country names</label>
+        <input id="rtl" type="tel">
+    </section>
+
+    <section>
+        <label for="compat">intl-tel-input compat API</label>
+        <input id="compat" type="tel">
+        <output id="compat-out"></output>
+    </section>
+
+    <script src="../dist/tel3-with-utils.global.js"></script>
+    <script>
+        const show = (id, t) => (document.getElementById(id).textContent = JSON.stringify({ number: t.getNumber(), valid: t.isValid(), country: t.getCountry()?.iso2, type: t.getNumberType(), error: t.getValidationError() }));
+
+        const basic = Tel3.createTel3('#basic');
+        basic.on('input', () => show('basic-out', basic));
+        basic.on('countrychange', () => show('basic-out', basic));
+
+        const sep = Tel3.createTel3('#separate', {
+            initialCountry: 'tr',
+            separateDialCode: true,
+            preferredCountries: ['tr', 'de', 'gb'],
+            strictMode: true,
+            nativeValidation: true,
+            hiddenInputs: { phone: 'phone_e164', country: 'phone_country' },
+        });
+        document.getElementById('form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            document.getElementById('separate-out').textContent = JSON.stringify(Object.fromEntries(new FormData(e.target)));
+        });
+
+        const wc = document.getElementById('wc');
+        wc.addEventListener('input', () => (document.getElementById('wc-out').textContent = `value = ${wc.value}`));
+
+        Tel3.createTel3('#rtl', { initialCountry: 'eg', countryNameLocale: 'ar' });
+
+        const iti = intlTelInput(document.getElementById('compat'), { initialCountry: 'gb', separateDialCode: true });
+        document.getElementById('compat').addEventListener('countrychange', () => (document.getElementById('compat-out').textContent = `countrychange: ${iti.getSelectedCountry().iso2}`));
+    </script>
+</body>
+</html>

@@ -10,3 +10,4 @@
 
 /src/flags/svg
 /src/flags/loaders.generated.ts
+/.playwright-mcp

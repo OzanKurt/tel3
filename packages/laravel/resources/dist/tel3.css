@@ -31,6 +31,10 @@
 .tel3 {
     position: relative;
     display: block;
+}
+/* Also on the dropdown: it may be portaled out of .tel3 (body, modal). */
+.tel3,
+.tel3__dropdown {
     --tel3-flag-w: 1.375rem;
     --tel3-flag-h: calc(var(--tel3-flag-w) * 2 / 3);
 }

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>tel3 ESM</title>
+    <link rel="stylesheet" href="../src/tel3.css">
+    <style>
+        body { font: 15px/1.5 system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+        input[type=tel] { font: inherit; padding: 0.55rem 0.7rem; border: 1px solid #d1d5db; border-radius: 0.45rem; }
+    </style>
+</head>
+<body>
+    <h1>ESM build</h1>
+    <p>Inline SVG flags from per-flag chunks, engine loaded on demand.</p>
+    <input id="phone" type="tel" name="phone">
+    <pre id="out"></pre>
+    <script type="module">
+        import { createTel3 } from '../dist/index.js';
+
+        const t = createTel3('#phone', { initialCountry: 'tr', preferredCountries: ['tr', 'de'], loadUtils: () => import('../dist/utils-max.js') });
+        const out = () => (document.getElementById('out').textContent = JSON.stringify({ number: t.getNumber(), valid: t.isValid(), type: t.getNumberType() }));
+        t.on('input', out);
+        t.ready.then(out);
+        window.t = t;
+    </script>
+</body>
+</html>
