@@ -1,0 +1,289 @@
+/*
+ * @ozankurt/tel3 styles.
+ * Uses the host app's design tokens (--color-*) with standalone fallbacks, the
+ * same tokens as @ozankurt/select3, so both theme together. The input itself is
+ * left to the host's form styles; tel3 only overlays the country button.
+ */
+
+.tel3,
+.tel3__dropdown {
+    --t3-surface: var(--color-surface, #fff);
+    --t3-surface-muted: var(--color-surface-muted, #f3f4f6);
+    --t3-content: var(--color-content, #1f2937);
+    --t3-muted: var(--color-muted, #6b7280);
+    --t3-border: var(--color-border, #e5e7eb);
+    --t3-primary-500: var(--color-primary-500, #3b82f6);
+    --t3-danger-500: var(--color-danger-500, #ef4444);
+}
+/* Dark fallbacks apply only when the host has no tokens and no tel3 theme. */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light'], [data-bs-theme='light']) :is(.tel3, .tel3__dropdown):not([class*='tel3--theme-']) {
+        --t3-surface: var(--color-surface, #1f2937);
+        --t3-surface-muted: var(--color-surface-muted, #374151);
+        --t3-content: var(--color-content, #f3f4f6);
+        --t3-muted: var(--color-muted, #9ca3af);
+        --t3-border: var(--color-border, #4b5563);
+        --t3-primary-500: var(--color-primary-500, #60a5fa);
+        --t3-danger-500: var(--color-danger-500, #f87171);
+    }
+}
+
+.tel3 {
+    position: relative;
+    display: block;
+    --tel3-flag-w: 1.375rem;
+    --tel3-flag-h: calc(var(--tel3-flag-w) * 2 / 3);
+}
+.tel3__input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+:where(.tel3, .tel3__dropdown) button {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+/* Country button, overlaid on the input's inline-start edge. */
+.tel3__selected {
+    position: absolute;
+    inset-block: 1px;
+    inset-inline-start: 1px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding-inline: 0.6rem 0.45rem !important;
+    border-start-start-radius: inherit;
+    border-end-start-radius: inherit;
+    color: var(--t3-content);
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+.tel3__selected:hover:not(:disabled, .tel3__selected--static),
+.tel3--open .tel3__selected {
+    background-color: var(--t3-surface-muted)) !important;
+}
+.tel3__selected:focus-visible {
+    outline: 2px solid var(--t3-primary-500);
+    outline-offset: -2px;
+    border-radius: 0.35rem;
+}
+.tel3__selected:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+.tel3__selected--static {
+    cursor: default;
+}
+.tel3--separate .tel3__selected {
+    border-inline-end: 1px solid var(--t3-border) !important;
+}
+
+.tel3__flag {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--tel3-flag-w);
+    height: var(--tel3-flag-h);
+    border-radius: 2px;
+    overflow: hidden;
+    line-height: 1;
+    font-size: calc(var(--tel3-flag-w) * 0.9);
+    background-color: var(--t3-surface-muted);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+.tel3__flag:has(> svg, > img) {
+    background: none;
+}
+.tel3__flag:empty {
+    box-shadow: none;
+}
+.tel3__flag > svg,
+.tel3__flag > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+/* Globe for "no country". */
+.tel3__selected--empty .tel3__flag {
+    background: none;
+    box-shadow: none;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E") center / contain no-repeat;
+    background-color: var(--t3-muted);
+}
+
+.tel3__dial {
+    font-variant-numeric: tabular-nums;
+}
+.tel3__arrow {
+    width: 0;
+    height: 0;
+    border-inline: 4px solid transparent;
+    border-top: 4px solid var(--t3-muted);
+    transition: transform 0.15s;
+}
+.tel3--open .tel3__arrow {
+    transform: rotate(180deg);
+}
+
+/* Dropdown */
+.tel3__dropdown {
+    position: absolute;
+    inset-inline-start: 0;
+    top: calc(100% + 4px);
+    z-index: 1060;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: max(100%, 18rem);
+    max-width: calc(100vw - 1rem);
+    max-height: 20rem;
+    background-color: var(--t3-surface);
+    color: var(--t3-content);
+    border: 1px solid var(--t3-border);
+    border-radius: 0.5rem;
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.25);
+    font-size: 0.875rem;
+    overflow: hidden;
+}
+.tel3__dropdown[hidden] {
+    display: none;
+}
+.tel3--flip .tel3__dropdown {
+    top: auto;
+    bottom: calc(100% + 4px);
+}
+.tel3__head {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.4rem;
+    border-bottom: 1px solid var(--t3-border);
+}
+.tel3__head:not(:has(.tel3__search)) {
+    display: none;
+}
+.tel3__search {
+    flex: 1;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--t3-border);
+    border-radius: 0.35rem;
+    background: var(--t3-surface);
+    color: inherit;
+    font: inherit;
+}
+.tel3__search:focus {
+    outline: none;
+    border-color: var(--t3-primary-500);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--t3-primary-500) 25%, transparent);
+}
+.tel3__close {
+    display: none;
+    width: 2rem;
+    height: 2rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.35rem;
+    cursor: pointer;
+}
+.tel3__close svg {
+    width: 1rem;
+    height: 1rem;
+}
+.tel3__list {
+    margin: 0;
+    padding: 0.25rem 0;
+    list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    outline: none;
+}
+.tel3__option {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.45rem 0.75rem;
+    cursor: pointer;
+}
+.tel3__option--active {
+    background-color: var(--t3-surface-muted);
+}
+.tel3__option[aria-selected='true'] {
+    font-weight: 600;
+}
+.tel3__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.tel3__option-dial {
+    color: var(--t3-muted);
+    font-variant-numeric: tabular-nums;
+}
+.tel3__divider {
+    margin: 0.25rem 0;
+    border-top: 1px solid var(--t3-border);
+}
+.tel3__empty {
+    padding: 0.75rem;
+    color: var(--t3-muted);
+    text-align: center;
+}
+.tel3__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+/* Fullscreen picker (narrow screens). */
+.tel3__dropdown--fullscreen {
+    position: fixed !important;
+    inset: 0 !important;
+    width: auto !important;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    z-index: 2147483000 !important;
+    font-size: 1rem;
+}
+.tel3__dropdown--fullscreen .tel3__head {
+    display: flex;
+}
+.tel3__dropdown--fullscreen .tel3__close {
+    display: inline-flex;
+}
+.tel3__dropdown--fullscreen .tel3__list {
+    flex: 1;
+}
+.tel3__dropdown--fullscreen .tel3__option {
+    padding-block: 0.7rem;
+}
+
+/* Validation hint the host can rely on. */
+.tel3__input[aria-invalid='true'] {
+    border-color: var(--t3-danger-500);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tel3__selected,
+    .tel3__arrow {
+        transition: none;
+    }
+}
