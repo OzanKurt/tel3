@@ -1,8 +1,8 @@
 // Ships every asset with the package so no page ever calls a third-party CDN
 // (a CDN request leaks the visitor's IP, a KVKK/GDPR problem):
 //  - dist/flags/{iso2}.svg for `flags: "url"` and the script-tag builds
-//  - packages/laravel/resources/dist: the script-tag build, its engine, CSS and flags
-import { copyFileSync, cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+//  - ../laravel-tel3/resources/dist (a sibling checkout, when present): the script-tag build, its engine, CSS and flags
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 
@@ -25,7 +25,12 @@ cpSync('src/themes', 'dist/themes', { recursive: true });
 // Side-effect CSS imports (`import '@ozankurt/tel3/css'`) need a declaration under TypeScript 6.
 writeFileSync('dist/css.d.ts', 'export {};\n');
 
-const out = 'packages/laravel/resources/dist';
+const laravel = process.env.TEL3_LARAVEL ?? '../laravel-tel3';
+if (!existsSync(`${laravel}/composer.json`)) {
+    console.log(`assets: ${isos.length} flags (no ${laravel} checkout, Laravel dist not refreshed)`);
+    process.exit(0);
+}
+const out = `${laravel}/resources/dist`;
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 // The global build loads utils.js (and its chunks) and flags/ from its own folder.

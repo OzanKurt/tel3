@@ -57,7 +57,7 @@ Without a bundler, copy `dist/` to your server and load a script-tag build; it f
 </script>
 ```
 
-Laravel apps get this for free from [ozankurt/laravel-tel3](packages/laravel/README.md).
+Laravel apps get this for free from [ozankurt/laravel-tel3](https://github.com/OzanKurt/laravel-tel3).
 
 ## Options
 

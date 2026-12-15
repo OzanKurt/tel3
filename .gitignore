@@ -4,8 +4,6 @@
 .DS_Store
 /docs/*
 !/docs/images/
-/packages/laravel/vendor
-/packages/laravel/composer.lock
 /.angular-out
 
 /src/flags/svg

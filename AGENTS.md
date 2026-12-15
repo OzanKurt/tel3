@@ -4,7 +4,7 @@ Guide for coding agents and contributors working on this repository. Users of th
 
 ## What this is
 
-`@ozankurt/tel3`: an international telephone input with zero runtime dependencies and zero third-party requests, plus `ozankurt/laravel-tel3` in `packages/laravel`. Working name "tel3"; the final name will replace `tel3` / `Tel3` everywhere in one pass, so keep the name in identifiers, CSS classes (`tel3__*`), events (`tel3:*`) and the element (`<tel3-input>`) consistent.
+`@ozankurt/tel3`: an international telephone input with zero runtime dependencies and zero third-party requests, plus `ozankurt/laravel-tel3` in its own repository ([OzanKurt/laravel-tel3](https://github.com/OzanKurt/laravel-tel3), checked out next to this one as `../laravel-tel3`). Working name "tel3"; the final name will replace `tel3` / `Tel3` everywhere in one pass, so keep the name in identifiers, CSS classes (`tel3__*`), events (`tel3:*`) and the element (`<tel3-input>`) consistent.
 
 ## Hard rules
 
@@ -29,17 +29,16 @@ Guide for coding agents and contributors working on this repository. Users of th
 | `src/global*.ts` | script-tag (IIFE) builds; assets resolved next to the script |
 | `src/tel3.css`, `src/themes/` | styles; `--t3-*` internal tokens fed by host `--color-*` tokens |
 | `scripts/` | data generation, Angular ngc build, asset copy, size report |
-| `packages/laravel/` | rule, cast, value object, Blade component, asset route |
 
-Generated (gitignored, rebuilt by `npm run data`, `npm test` and `npm run build`): `src/flags/svg/*`, `src/flags/loaders.generated.ts`. Generated and committed: `src/data/countries.generated.ts`, `packages/laravel/resources/dist/*` (the Laravel package must work from a Git checkout).
+Generated (gitignored, rebuilt by `npm run data`, `npm test` and `npm run build`): `src/flags/svg/*`, `src/flags/loaders.generated.ts`. Generated and committed: `src/data/countries.generated.ts`. The build also writes `../laravel-tel3/resources/dist/*`, committed there (the Laravel package must work from a Git checkout).
 
 ## Commands
 
 ```bash
 npm test                 # regenerates data, then vitest (jsdom)
 npx tsc --noEmit -p .    # typecheck (Angular is excluded; it builds with ngc)
-npm run build            # data, tsup, ngc, assets, size report; rewrites dist and packages/laravel/resources/dist
-cd packages/laravel && vendor/bin/pest
+npm run build            # data, tsup, ngc, assets, size report; rewrites dist and ../laravel-tel3/resources/dist when that checkout exists
+cd ../laravel-tel3 && vendor/bin/pest
 ```
 
 On Windows use `php.exe` from Git Bash. Browser checks: `http://tel3.localhost/examples/` (Laragon vhost, docroot is the repo root); do not start an ad-hoc dev server.
