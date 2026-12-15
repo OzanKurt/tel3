@@ -22,6 +22,8 @@ if (!code.startsWith('"use client"')) writeFileSync(react, `"use client";\n${cod
 // Script-tag users copy dist/ as a whole, so the styles go there too.
 cpSync('src/tel3.css', 'dist/tel3.css');
 cpSync('src/themes', 'dist/themes', { recursive: true });
+// Side-effect CSS imports (`import '@ozankurt/tel3/css'`) need a declaration under TypeScript 6.
+writeFileSync('dist/css.d.ts', 'export {};\n');
 
 const out = 'packages/laravel/resources/dist';
 rmSync(out, { recursive: true, force: true });

@@ -59,8 +59,14 @@
         },
         "./global": "./dist/tel3.global.js",
         "./global-with-utils": "./dist/tel3-with-utils.global.js",
-        "./css": "./src/tel3.css",
-        "./themes/*": "./src/themes/*.css",
+        "./css": {
+            "types": "./dist/css.d.ts",
+            "default": "./src/tel3.css"
+        },
+        "./themes/*": {
+            "types": "./dist/css.d.ts",
+            "default": "./src/themes/*.css"
+        },
         "./flags/*": "./dist/flags/*",
         "./package.json": "./package.json"
     },

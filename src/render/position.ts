@@ -42,11 +42,12 @@ export function computeFlip(
 
 /** Place a portaled dropdown with fixed (viewport) coordinates, clamped to the screen. */
 export function placeDropdown(control: HTMLElement, dropdown: HTMLElement, gap: number, z: number): void {
+    const s = dropdown.style;
+    // Fixed before measuring: an in-flow dropdown can add a scrollbar to the modal and shift the control.
+    s.position = 'fixed';
     const cr = control.getBoundingClientRect();
     const vw = document.documentElement.clientWidth;
     const vh = window.innerHeight;
-    const s = dropdown.style;
-    s.position = 'fixed';
     s.zIndex = String(z);
     s.right = 'auto';
     const width = Math.min(Math.max(cr.width, MIN_WIDTH), vw - 2 * EDGE);

@@ -363,7 +363,9 @@ export class Tel3 {
         dd.classList.toggle('tel3__dropdown--fullscreen', full);
         if (full) dd.setAttribute('aria-modal', 'true');
         else dd.removeAttribute('aria-modal');
-        this.portal = full ? document.body : resolveDropdownParent(this.wrapper, this.cfg.dropdownParent);
+        const parent = resolveDropdownParent(this.wrapper, this.cfg.dropdownParent);
+        // Fullscreen still lives inside a modal ancestor: a body-level overlay loses focus to the modal's focus trap.
+        this.portal = full ? (parent ?? resolveDropdownParent(this.wrapper, 'auto') ?? document.body) : parent;
         if (this.portal) this.portal.appendChild(dd);
         if (this.search) this.search.value = '';
         this.filter('');

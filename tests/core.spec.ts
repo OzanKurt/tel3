@@ -320,3 +320,15 @@ describe('review regressions', () => {
         expect(t.getCountry()?.iso2).toBe('de');
     });
 });
+
+describe('modals', () => {
+    it('keeps the fullscreen picker inside a modal ancestor', () => {
+        document.body.innerHTML = '<div class="modal"><input type="tel"></div>';
+        const input = document.querySelector('input')!;
+        const t = createTel3(input, { flags: 'none', initialCountry: 'tr', countrySelectorMode: 'fullscreen' });
+        t.open();
+        expect(document.querySelector('.tel3__dropdown')!.parentElement!.classList.contains('modal')).toBe(true);
+        t.close();
+        t.destroy();
+    });
+});
