@@ -1,0 +1,40 @@
+{
+    "name": "@ozankurt/tel3",
+    "version": "0.1.0",
+    "description": "Modern, dependency-free international telephone input: SVG flags, as-you-type formatting, validation, full WAI-ARIA, adapters for every stack. The successor to intl-tel-input.",
+    "type": "module",
+    "license": "MIT",
+    "author": "Ozan Kurt",
+    "scripts": {
+        "build": "node scripts/build-countries.mjs && tsup && node scripts/build-angular.mjs && node scripts/copy-assets.mjs && node scripts/size.mjs",
+        "data": "node scripts/build-countries.mjs",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "examples": "vite --config vite.examples.config.js",
+        "pretest": "node scripts/build-countries.mjs"
+    },
+    "devDependencies": {
+        "@angular/common": "^21.2.27",
+        "@angular/compiler": "^21.2.27",
+        "@angular/compiler-cli": "^21.2.27",
+        "@angular/core": "^21.2.27",
+        "@angular/forms": "^21.2.27",
+        "@angular/platform-browser": "^21.2.27",
+        "@types/jquery": "^4.0.1",
+        "@types/react": "^18.3.33",
+        "alpinejs": "^3.17.6",
+        "country-flag-icons": "^1.6.20",
+        "jquery": "^4.1.0",
+        "jsdom": "^29.1.1",
+        "libphonenumber-js": "^1.13.18",
+        "react": "^18.3.1",
+        "react-dom": "^18.3.1",
+        "rxjs": "^7.8.2",
+        "tslib": "^2.9.1",
+        "tsup": "^9.0.0",
+        "typescript": "~6.0.3",
+        "vite": "^8.4.3",
+        "vitest": "^5.1.2",
+        "vue": "^3.5.47"
+    }
+}
