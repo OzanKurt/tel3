@@ -47,7 +47,6 @@ export function paintFlag(el: HTMLElement, iso2: string | null, mode: FlagMode, 
         }
         const img = document.createElement('img');
         img.alt = '';
-        img.loading = 'lazy';
         img.decoding = 'async';
         img.src = flagUrl.replace('{iso2}', iso2).replace('{ISO2}', iso2.toUpperCase());
         el.replaceChildren(img);
