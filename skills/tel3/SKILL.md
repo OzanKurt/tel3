@@ -16,12 +16,12 @@ Phone input that stores E.164 (`+905321234567`), validates with a bundled libpho
 | Vue 3 | `import { Tel3Input } from '@ozankurt/tel3/vue'`; `v-model` |
 | Angular | `Tel3Directive` from `@ozankurt/tel3/angular` on `<input tel3>`; works with `formControl` / `ngModel`, adds a validator |
 | Svelte | `use:tel3={{ options, onChange }}` from `@ozankurt/tel3/svelte` |
-| Alpine | `x-tel3="{...}"` or `x-data="tel3({...})"` + `x-modelable="number"`, from `@ozankurt/tel3/alpine` |
-| jQuery | `import '@ozankurt/tel3/jquery'`; `$(el).tel3(options)`, `$(el).tel3('getNumber')` |
-| Plain HTML, Livewire, htmx | `<tel3-input name="phone" initial-country="tr">` from `@ozankurt/tel3/element`; its `value` is E.164 |
+| Alpine | `Alpine.plugin(tel3Plugin)` (default export of `@ozankurt/tel3/alpine`), then `x-tel3="{...}"` or `x-data="tel3({...})"` + `x-modelable="number"` |
+| jQuery | `import { install } from '@ozankurt/tel3/jquery'; install($)` (automatic with `window.jQuery`); `$(el).tel3(options)`, `$(el).tel3('getNumber')` |
+| Plain HTML, Livewire, htmx | `<tel3-input name="phone" initial-country="tr">` from `@ozankurt/tel3/element`; the form posts E.164 under `name` and `el.value` is E.164; add `wire:ignore` with Livewire |
 | No bundler | copy `dist/` to your server, load `tel3-with-utils.global.js` (global `Tel3`) |
 | Laravel | `composer require ozankurt/laravel-tel3`, `@tel3Scripts` in `<head>`, `<x-tel3::input name="phone" />` |
-| Existing intl-tel-input code | `import intlTelInput from '@ozankurt/tel3/compat'`; same options, methods, events |
+| Existing intl-tel-input code | `import intlTelInput from '@ozankurt/tel3/compat'`; same options, methods, events; `getNumberType()` / `getValidationError()` return v29 strings |
 
 ## Rules
 
@@ -31,7 +31,7 @@ Phone input that stores E.164 (`+905321234567`), validates with a bundled libpho
 - Validate again on the server. With Laravel: `Phone::make()->countryField('phone_country')`; the Blade component already posts `phone_country`.
 - Do not load flags or scripts from a CDN. Serve `dist/` (or use the Laravel asset route). `geoIpLookup` is the only network call and only if you write it.
 - Flags: default `'svg'` needs a bundler (one chunk per flag). Script-tag builds use `dist/flags/{iso2}.svg` automatically. `'emoji'` shows letters on Windows.
-- Listen with `tel.on('input' | 'countrychange' | 'validate', fn)` or DOM events `tel3:input` etc. on the input.
+- Listen with `tel.on('input' | 'countrychange' | 'validate', fn)` or DOM events `tel3:input` etc. on the input. `input` fires for user edits only; `setNumber()` never echoes, so two-way bindings need no loop guard.
 - Call `destroy()` when the input leaves the page in a plain-JS setup; adapters do it for you.
 
 ## Recipes

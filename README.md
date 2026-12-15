@@ -1,6 +1,6 @@
 # @ozankurt/tel3
 
-International telephone input with **zero runtime dependencies** and **zero third-party requests**. A from-scratch successor to [intl-tel-input](https://intl-tel-input.com/), built like [@ozankurt/select3](https://github.com/OzanKurt/select3): TypeScript, tree-shakeable ESM, full WAI-ARIA, and adapters for every common stack.
+International telephone input with **zero runtime dependencies** and **zero third-party requests**. A from-scratch successor to [intl-tel-input](https://intl-tel-input.com/), built like [@ozankurt/select3](https://github.com/OzanKurt/select3): TypeScript, tree-shakeable ESM, an accessible combobox and listbox (WAI-ARIA patterns, keyboard, screen-reader announcements, forced colors), and adapters for every common stack.
 
 ```js
 import { createTel3 } from '@ozankurt/tel3';
@@ -46,12 +46,15 @@ A request to a CDN sends the visitor's IP address to that CDN. tel3 makes none:
 npm install @ozankurt/tel3
 ```
 
-Without a bundler, copy `dist/` to your server and load the script-tag build; it finds `utils.js` and `flags/` next to itself:
+Without a bundler, copy `dist/` to your server and load a script-tag build; it finds `utils.js`, `utils-max.js`, `flags/` and the CSS next to itself. `tel3.global.js` loads the engine on first use, `tel3-with-utils.global.js` has it built in. UI strings follow `<html lang>` (en, tr, de, fr, es):
 
 ```html
 <link rel="stylesheet" href="/vendor/tel3/tel3.css">
-<script src="/vendor/tel3/tel3-with-utils.global.js"></script>
-<script>Tel3.createTel3('#phone', { initialCountry: 'tr' });</script>
+<script src="/vendor/tel3/tel3.global.js"></script>
+<script>
+    Tel3.createTel3('#phone', { initialCountry: 'tr' });
+    // Tel3.Tel3.defaults.flags = 'emoji';  Tel3.setLocale(Tel3.locales.de);
+</script>
 ```
 
 Laravel apps get this for free from [ozankurt/laravel-tel3](packages/laravel/README.md).
@@ -92,7 +95,9 @@ Laravel apps get this for free from [ozankurt/laravel-tel3](packages/laravel/REA
 | `theme` | | `'bootstrap5'`, `'bootstrap4'`, `'tailwind'` |
 | `containerClass` | | extra class on the wrapper |
 
-Global defaults: `Tel3.defaults.flags = 'emoji'`.
+Global defaults: `import { Tel3 } from '@ozankurt/tel3'; Tel3.defaults.flags = 'emoji';` (script tag: `Tel3.Tel3.defaults`).
+
+`allowExtensions` accepts `ext.`, `x`, `#` and `;ext=`; `getNumber()` never includes the extension, `getExtension()` returns it.
 
 ## Methods
 
@@ -109,7 +114,7 @@ Global defaults: `Tel3.defaults.flags = 'emoji'`.
 | `validate()` | run validation now (aria-invalid, native validity, `validate` event) |
 | `open()` / `close()` | the country picker |
 | `setDisabled(bool)` / `setReadonly(bool)` | also follows the input's own attributes |
-| `setOptions(partial)` | |
+| `setOptions(partial)` | rebuilds the list and placeholder; `separateDialCode`, `theme` and `hiddenInputs` are read once |
 | `destroy()` | restores the original input |
 | `ready` | promise: engine and auto country settled |
 
@@ -119,7 +124,7 @@ Global defaults: `Tel3.defaults.flags = 'emoji'`.
 
 | Event | Payload |
 |---|---|
-| `input` | `{ number, valid }` |
+| `input` | `{ number, valid }`, user edits only (`setNumber` does not fire it) |
 | `countrychange` | `{ country }` |
 | `validate` | `{ valid, error }` |
 | `open`, `close`, `ready`, `destroy` | |
@@ -127,15 +132,16 @@ Global defaults: `Tel3.defaults.flags = 'emoji'`.
 ## Frameworks
 
 ```tsx
-// React (tested on 18), StrictMode-safe
+// React 17 to 19, StrictMode-safe, "use client" for Next.js. ref = the Tel3 instance
 import Tel3Input from '@ozankurt/tel3/react';
-<Tel3Input name="phone" value={phone} onChange={(number, { valid }) => setPhone(number)} options={{ initialCountry: 'tr' }} />
+<Tel3Input ref={tel} name="phone" value={phone} onChange={(number, { valid }) => setPhone(number)} options={{ initialCountry: 'tr' }} />
 ```
 
 ```vue
 <!-- Vue 3 -->
 <script setup>import { Tel3Input } from '@ozankurt/tel3/vue';</script>
-<Tel3Input v-model="phone" name="phone" :options="{ initialCountry: 'tr' }" />
+<Tel3Input v-model="phone" name="phone" :options="{ initialCountry: 'tr' }" aria-describedby="phone-help" />
+<!-- class/style go on the wrapper, other attributes on the input -->
 ```
 
 ```ts
@@ -149,6 +155,12 @@ import { Tel3Directive } from '@ozankurt/tel3/angular';
 <input type="tel" use:tel3={{ options: { initialCountry: 'tr' }, onChange: (n) => (phone = n) }} />
 ```
 
+```js
+import Alpine from 'alpinejs';
+import tel3Plugin from '@ozankurt/tel3/alpine';
+Alpine.plugin(tel3Plugin);
+```
+
 ```html
 <!-- Alpine -->
 <div x-data="tel3({ initialCountry: 'tr' })" x-modelable="number" x-model="form.phone">
@@ -158,16 +170,18 @@ import { Tel3Directive } from '@ozankurt/tel3/angular';
 ```
 
 ```js
-// jQuery
-import '@ozankurt/tel3/jquery';
+// jQuery: installs itself on window.jQuery; with a bundled jQuery call install($)
+import { install } from '@ozankurt/tel3/jquery';
+install($);
 $('#phone').tel3({ initialCountry: 'tr' });
 $('#phone').tel3('getNumber');
 ```
 
 ```html
-<!-- Web Component: any HTML, Livewire (wire:model reads the E.164 value), htmx -->
+<!-- Web Component: any HTML, htmx, Livewire. The form posts E.164 under `name`; el.value is the same number -->
 <script type="module">import '@ozankurt/tel3/element';</script>
 <tel3-input name="phone" initial-country="tr" separate-dial-code hidden-country="phone_country"></tel3-input>
+<!-- Livewire: <tel3-input wire:model.blur="phone" wire:ignore ...>; utils="max" for number types -->
 ```
 
 ## Migrating from intl-tel-input
@@ -176,11 +190,12 @@ $('#phone').tel3('getNumber');
 import intlTelInput from '@ozankurt/tel3/compat';
 
 const iti = intlTelInput(input, { initialCountry: 'auto', separateDialCode: true, showFlags: true });
-iti.getNumber(intlTelInput.utils.numberFormat.E164);
+iti.getNumber(intlTelInput.NUMBER_FORMAT.NATIONAL); // numbers from intlTelInputUtils work too
+iti.getNumberType() === intlTelInput.NUMBER_TYPE.MOBILE;
 input.addEventListener('countrychange', () => iti.getSelectedCountry());
 ```
 
-The compat layer maps option names from v17 to v29 (`allowNumberExtensions`, `placeholderNumberPolicy`, `initialCountryLookup` / `geoIpLookup`, `uiTranslations` / `i18n`, `hiddenInput(s)`, `nationalMode`, `useFullscreenPopup`, ...), keeps the method names and numeric enums, and fires `countrychange`, `open:countrydropdown`, `close:countrydropdown`. It always uses tel3's engine; intl-tel-input's `utils.js` is not compatible.
+The compat layer maps option names from v17 to v29 (`allowNumberExtensions`, `placeholderNumberPolicy`, `countrySelectorMode`, `initialCountryLookup` / `geoIpLookup`, `uiTranslations` / `i18n` incl. `countryNames`, `hiddenInput(s)`, `nationalMode`, `useFullscreenPopup`, `localizedCountries`, `dropdownContainer`, ...), keeps the method names, `intlTelInput.defaults`, `getAllCountries`, `attachUtils`, and fires `countrychange`, `open:countryselector` / `close:countryselector` and the older `...:countrydropdown`. Like v29, `getNumberType()` and `getValidationError()` return strings (`'MOBILE'`, `'TOO_SHORT'`); code written for v17 to v24 that compares them with `intlTelInputUtils` numbers needs the string constants instead. It always uses tel3's engine; intl-tel-input's `utils.js` is not compatible.
 
 ## Localization
 
@@ -194,12 +209,12 @@ setLocale(tr);
 
 ## Theming
 
-Colors come from the same `--color-*` tokens as select3 (`--color-surface`, `--color-content`, `--color-border`, `--color-primary-500`, ...) with light and dark fallbacks. Presets: `@ozankurt/tel3/themes/bootstrap5`, `bootstrap4`, `tailwind`, enabled per instance with `theme`. RTL uses logical properties throughout.
+Colors come from the same `--color-*` tokens as select3 (`--color-surface`, `--color-content`, `--color-border`, `--color-primary-500`, ...); set `--tel3-surface`, `--tel3-content`, `--tel3-muted`, `--tel3-border`, `--tel3-primary`, `--tel3-danger`, `--tel3-radius` to override tel3 alone. Dark colors follow the page's `color-scheme`. Presets: `@ozankurt/tel3/themes/bootstrap5`, `bootstrap4`, `tailwind`, enabled per instance with `theme`. RTL uses logical properties throughout.
 
 ## Known limits
 
 - Placeholder examples are mobile numbers: libphonenumber-js ships no fixed-line examples.
-- `strictMode` keeps digits and a leading `+` only, so extensions cannot be typed in strict mode.
+- `strictMode` keeps digits, a leading `+` and, with `allowExtensions`, the `x` / `#` extension markers.
 - `getNumberType()` and `allowedNumberTypes` need `utils-max`.
 
 ## Development
