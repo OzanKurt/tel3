@@ -99,3 +99,10 @@ it('answers 304 and refuses null bytes', function () {
 it('links a theme stylesheet on request', function () {
     expect(Blade::render("@tel3Scripts('bootstrap5')"))->toContain('/vendor/tel3/themes/bootstrap5.css?v=');
 });
+
+it('escapes old input so it cannot break out of the attribute', function () {
+    session()->flashInput(['phone' => '"><script>alert(1)</script>', 'phone_country' => '"onfocus="x']);
+    $this->app['request']->setLaravelSession(app('session.store'));
+    $html = Blade::render('<x-tel3::input name="phone" />');
+    expect($html)->not->toContain('<script>')->not->toContain('"onfocus')->toContain('value="&quot;&gt;&lt;script&gt;');
+});
