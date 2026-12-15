@@ -5,6 +5,107 @@
     "type": "module",
     "license": "MIT",
     "author": "Ozan Kurt",
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        },
+        "./utils": {
+            "types": "./dist/utils.d.ts",
+            "import": "./dist/utils.js"
+        },
+        "./utils-max": {
+            "types": "./dist/utils-max.d.ts",
+            "import": "./dist/utils-max.js"
+        },
+        "./compat": {
+            "types": "./dist/compat.d.ts",
+            "import": "./dist/compat.js"
+        },
+        "./element": {
+            "types": "./dist/element.d.ts",
+            "import": "./dist/element.js"
+        },
+        "./i18n/*": {
+            "types": "./dist/i18n/*.d.ts",
+            "import": "./dist/i18n/*.js"
+        },
+        "./react": {
+            "types": "./dist/frameworks/react.d.ts",
+            "import": "./dist/frameworks/react.js"
+        },
+        "./vue": {
+            "types": "./dist/frameworks/vue.d.ts",
+            "import": "./dist/frameworks/vue.js"
+        },
+        "./alpine": {
+            "types": "./dist/frameworks/alpine.d.ts",
+            "import": "./dist/frameworks/alpine.js"
+        },
+        "./svelte": {
+            "types": "./dist/frameworks/svelte.d.ts",
+            "import": "./dist/frameworks/svelte.js"
+        },
+        "./jquery": {
+            "types": "./dist/frameworks/jquery.d.ts",
+            "import": "./dist/frameworks/jquery.js"
+        },
+        "./angular": {
+            "types": "./dist/frameworks/angular/index.d.ts",
+            "default": "./dist/frameworks/angular/index.js"
+        },
+        "./global": "./dist/tel3.global.js",
+        "./global-with-utils": "./dist/tel3-with-utils.global.js",
+        "./css": "./src/tel3.css",
+        "./themes/*": "./src/themes/*.css",
+        "./flags/*": "./dist/flags/*",
+        "./package.json": "./package.json"
+    },
+    "files": [
+        "dist",
+        "src/tel3.css",
+        "src/themes",
+        "README.md",
+        "LICENSE",
+        "THIRD-PARTY-NOTICES.md"
+    ],
+    "sideEffects": [
+        "*.css",
+        "./dist/element.js",
+        "./dist/frameworks/jquery.js",
+        "./dist/tel3.global.js",
+        "./dist/tel3-with-utils.global.js"
+    ],
+    "keywords": [
+        "intl-tel-input",
+        "phone",
+        "telephone",
+        "phone-input",
+        "international",
+        "libphonenumber",
+        "e164",
+        "validation",
+        "country",
+        "flags",
+        "accessibility",
+        "aria",
+        "react",
+        "vue",
+        "angular",
+        "svelte",
+        "alpine",
+        "jquery",
+        "web-component",
+        "gdpr",
+        "no-cdn"
+    ],
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/OzanKurt/tel3.git"
+    },
     "scripts": {
         "build": "node scripts/build-countries.mjs && tsup && node scripts/build-angular.mjs && node scripts/copy-assets.mjs && node scripts/size.mjs",
         "data": "node scripts/build-countries.mjs",
@@ -12,6 +113,34 @@
         "typecheck": "tsc --noEmit",
         "examples": "vite --config vite.examples.config.js",
         "pretest": "node scripts/build-countries.mjs"
+    },
+    "peerDependencies": {
+        "@angular/core": ">=17",
+        "@angular/forms": ">=17",
+        "alpinejs": "^3.0.0",
+        "jquery": ">=3",
+        "react": ">=17",
+        "vue": "^3.0.0"
+    },
+    "peerDependenciesMeta": {
+        "@angular/core": {
+            "optional": true
+        },
+        "@angular/forms": {
+            "optional": true
+        },
+        "alpinejs": {
+            "optional": true
+        },
+        "jquery": {
+            "optional": true
+        },
+        "react": {
+            "optional": true
+        },
+        "vue": {
+            "optional": true
+        }
     },
     "devDependencies": {
         "@angular/common": "^21.2.27",
