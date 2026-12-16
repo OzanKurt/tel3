@@ -573,6 +573,12 @@ export class Tel3 {
             mo.observe(input, { attributes: true, attributeFilter: ['disabled', 'readonly'] });
             this.cleanups.push(() => mo.disconnect());
         }
+        if (typeof ResizeObserver !== 'undefined' && this.button) {
+            // A field set up while hidden (a modal still fading in) measures 0px; re-measure once it shows.
+            const ro = new ResizeObserver(() => this.updatePadding());
+            ro.observe(this.button);
+            this.cleanups.push(() => ro.disconnect());
+        }
         this.syncDisabled();
     }
 
